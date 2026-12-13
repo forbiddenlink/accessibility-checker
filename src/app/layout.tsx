@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Archivo, IBM_Plex_Mono, IBM_Plex_Sans } from "next/font/google";
 import Link from "next/link";
 import CookieConsent from "@/components/CookieConsent";
+import MobileNav from "@/components/MobileNav";
 import ThemeToggle from "@/components/ThemeToggle";
 import CookiePreferencesButton from "@/components/CookiePreferencesButton";
 import "./globals.css";
@@ -162,6 +163,7 @@ export default function RootLayout({
                 <Link href="/api/docs">API docs</Link>
               </div>
               <ThemeToggle />
+              <MobileNav />
               <Link href="/#checker" className="btn-accent !px-3 !py-2 text-sm sm:!px-4">
                 Check a pair
               </Link>
