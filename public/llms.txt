@@ -6,7 +6,7 @@ Contrast checking, suggestions and color blindness simulation run in the browser
 
 ## Product
 - [Precision Contrast](https://precision-contrast.vercel.app/): contrast checker, accessible color suggestions and color blindness preview, plus the page analyzers
-- [Screenshot tool](https://precision-contrast.vercel.app/screenshot): demo of page screenshot capture
+- [Contrast checker preview](https://precision-contrast.vercel.app/screenshot): a static preview of the contrast checker with a sample color pair
 - [API docs](https://precision-contrast.vercel.app/api/docs): reference for the HTTP API
 
 ## Optional
