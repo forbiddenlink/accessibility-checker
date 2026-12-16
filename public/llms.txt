@@ -1,0 +1,15 @@
+# Precision Contrast
+
+> A web app for checking accessibility: WCAG and APCA contrast, color blindness simulation, and page analyzers for structure, keyboard navigation, forms, images and dynamic content.
+
+Contrast checking, suggestions and color blindness simulation run in the browser. The page analyzers fetch a URL you supply and inspect it in a headless browser.
+
+## Product
+- [Precision Contrast](https://precision-contrast.vercel.app/): contrast checker, accessible color suggestions and color blindness preview, plus the page analyzers
+- [Screenshot tool](https://precision-contrast.vercel.app/screenshot): demo of page screenshot capture
+- [API docs](https://precision-contrast.vercel.app/api/docs): reference for the HTTP API
+
+## Optional
+- [Privacy](https://precision-contrast.vercel.app/privacy): how data is handled
+- [Terms](https://precision-contrast.vercel.app/terms): terms of use
+- [Source on GitHub](https://github.com/forbiddenlink/accessibility-checker): code and README
