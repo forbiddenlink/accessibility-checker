@@ -17,7 +17,6 @@ jobs:
         with:
           persist-credentials: false
       - name: Ally accessibility scan
-        continue-on-error: true
         uses: forbiddenlink/ally@1afd91a48a4be51548600a1f3070ebd01ca88240 # main 2026-08-28
         with:
           path: "."
@@ -31,4 +30,5 @@ jobs:
           name: ally-a11y-report
           path: ".ally/**"
           if-no-files-found: warn
+          include-hidden-files: true
           retention-days: 30
