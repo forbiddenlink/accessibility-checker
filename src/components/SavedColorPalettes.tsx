@@ -1,4 +1,10 @@
-import { useState, useEffect, forwardRef, useImperativeHandle } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  forwardRef,
+  useImperativeHandle,
+} from "react";
 import {
   parseSavedPalettes,
   stringifySavedPalettes,
@@ -27,10 +33,24 @@ const SavedColorPalettes = forwardRef<
     const [palettes, setPalettes] = useState<SavedPalette[]>([]);
     const [showSaveDialog, setShowSaveDialog] = useState(false);
     const [paletteName, setPaletteName] = useState("");
+    const [status, setStatus] = useState("");
+    const openButtonRef = useRef<HTMLButtonElement>(null);
+    const nameInputRef = useRef<HTMLInputElement>(null);
 
     useImperativeHandle(ref, () => ({
       setShowSaveDialog,
     }));
+
+    // The dialog also opens from the Ctrl/Cmd+S shortcut, so move focus into
+    // it whenever it appears.
+    useEffect(() => {
+      if (showSaveDialog) nameInputRef.current?.focus();
+    }, [showSaveDialog]);
+
+    const closeDialog = () => {
+      setShowSaveDialog(false);
+      openButtonRef.current?.focus();
+    };
 
     // Load saved palettes from localStorage on component mount
     useEffect(() => {
@@ -62,12 +82,16 @@ const SavedColorPalettes = forwardRef<
       };
 
       setPalettes([...palettes, newPalette]);
-      setShowSaveDialog(false);
       setPaletteName("");
+      setStatus(`Saved ${newPalette.name}.`);
+      closeDialog();
     };
 
-    const deletePalette = (id: string) => {
-      setPalettes(palettes.filter((palette) => palette.id !== id));
+    const deletePalette = (palette: SavedPalette) => {
+      setPalettes(palettes.filter((p) => p.id !== palette.id));
+      setStatus(`Deleted ${palette.name}.`);
+      // The focused button is gone; keep focus in this section.
+      openButtonRef.current?.focus();
     };
 
     return (
@@ -77,12 +101,18 @@ const SavedColorPalettes = forwardRef<
             Saved Color Combinations
           </h2>
           <button
+            ref={openButtonRef}
+            type="button"
             onClick={() => setShowSaveDialog(true)}
             className="bg-white text-black py-2 px-4 rounded-lg hover:bg-gray-200 transition-colors shadow-lg"
           >
             Save Current
           </button>
         </div>
+
+        <p role="status" className="sr-only">
+          {status}
+        </p>
 
         {showSaveDialog && (
           <div className="mb-6 bg-white/10 p-4 rounded-lg border border-white/10">
@@ -97,8 +127,13 @@ const SavedColorPalettes = forwardRef<
                 Palette Name
               </label>
               <input
+                ref={nameInputRef}
                 id="palette-name"
                 type="text"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") savePalette();
+                  if (e.key === "Escape") closeDialog();
+                }}
                 value={paletteName}
                 onChange={(e) => setPaletteName(e.target.value)}
                 className="w-full rounded-md bg-black/50 border-white/10 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-white placeholder-muted-foreground"
@@ -107,12 +142,14 @@ const SavedColorPalettes = forwardRef<
             </div>
             <div className="flex justify-end space-x-2">
               <button
-                onClick={() => setShowSaveDialog(false)}
+                type="button"
+                onClick={closeDialog}
                 className="py-2 px-4 border border-white/10 rounded-md text-gray-300 hover:bg-white/5 transition-colors"
               >
                 Cancel
               </button>
               <button
+                type="button"
                 onClick={savePalette}
                 className="py-2 px-4 bg-white text-black rounded-md hover:bg-gray-200 transition-colors"
               >
@@ -137,6 +174,8 @@ const SavedColorPalettes = forwardRef<
                   <h3 className="font-medium text-gray-200">{palette.name}</h3>
                   <div className="flex space-x-2">
                     <button
+                      type="button"
+                      aria-label={`Apply ${palette.name}`}
                       onClick={() =>
                         onApplyPalette(palette.foreground, palette.background)
                       }
@@ -145,7 +184,9 @@ const SavedColorPalettes = forwardRef<
                       Apply
                     </button>
                     <button
-                      onClick={() => deletePalette(palette.id)}
+                      type="button"
+                      aria-label={`Delete ${palette.name}`}
+                      onClick={() => deletePalette(palette)}
                       className="text-red-400 hover:text-red-300 text-sm transition-colors"
                     >
                       Delete

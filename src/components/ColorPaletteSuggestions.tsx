@@ -99,6 +99,15 @@ export default function ColorPaletteSuggestions({
                   key={comboIndex}
                   type="button"
                   className="w-full text-left bg-white/5 rounded-lg p-3 hover:bg-white/8 transition-colors cursor-pointer border border-white/8 hover:border-white/12"
+                  // Without this every card reads "Contrast: 4.5:1 AA Sample".
+                  // Starts with the visible text so voice control still works.
+                  aria-label={`Contrast: ${combo.contrast.toFixed(1)}:1, ${
+                    combo.AAA.normal
+                      ? "passes AA and AAA"
+                      : combo.AA.normal
+                        ? "passes AA"
+                        : "below AA"
+                  }. Apply ${combo.foreground} text on ${combo.background}.`}
                   onClick={() =>
                     onApplyPalette(combo.foreground, combo.background)
                   }
