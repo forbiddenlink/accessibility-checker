@@ -5,14 +5,18 @@ import { getContrastRatio, getLuminance, hexToRgb } from "@/utils/colorUtils";
 
 function CheckIcon({ pass }: { pass: boolean }) {
   return (
-    <span
-      className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${
-        pass ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
-      }`}
-      aria-hidden="true"
-    >
-      {pass ? "✓" : "✕"}
-    </span>
+    <>
+      <span
+        className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${
+          pass ? "bg-green-100 text-green-600" : "bg-red-100 text-red-600"
+        }`}
+        aria-hidden="true"
+      >
+        {pass ? "✓" : "✕"}
+      </span>
+      {/* The icon is hidden from assistive tech; this carries the result. */}
+      <span className="sr-only">{pass ? "Pass:" : "Fail:"}</span>
+    </>
   );
 }
 
@@ -100,9 +104,7 @@ export default function ScreenshotDemo() {
         </div>
 
         <div className="mt-8">
-          <button
-            className="btn-accent w-full py-3 px-6"
-          >
+          <button className="btn-accent w-full py-3 px-6">
             Check Contrast
           </button>
         </div>
@@ -110,9 +112,7 @@ export default function ScreenshotDemo() {
 
       <div className="glass-morphism p-8 rounded-xl">
         <div className="flex items-center justify-between mb-8">
-          <h2 className="text-2xl font-semibold text-foreground">
-            Results
-          </h2>
+          <h2 className="text-2xl font-semibold text-foreground">Results</h2>
           <span className="text-sm text-muted-foreground">
             Contrast ratio:{" "}
             {ratio !== null ? `${ratio.toFixed(2)}:1` : "invalid color"}

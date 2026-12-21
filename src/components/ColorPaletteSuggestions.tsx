@@ -147,6 +147,12 @@ export default function ColorPaletteSuggestions({
                       Sample
                     </div>
                   </div>
+                  {/* Without this every card shares one name, e.g. "Contrast:
+                      4.5:1 AA Sample". Appended rather than an aria-label so
+                      the visible text stays in the name (WCAG 2.5.3). */}
+                  <span className="sr-only">
+                    Apply {combo.foreground} text on {combo.background}
+                  </span>
                 </button>
               ))}
             </div>

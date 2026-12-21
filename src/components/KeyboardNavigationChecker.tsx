@@ -5,6 +5,7 @@ import type {
 } from "@/utils/keyboardNavigationAnalyzer";
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForKeyboardMessage } from "@/utils/wcagCriteria";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 export default function KeyboardNavigationChecker() {
   const [url, setUrl] = useState("");
@@ -73,6 +74,14 @@ export default function KeyboardNavigationChecker() {
         </button>
       </div>
 
+      <AnalysisStatus
+        busy={isChecking}
+        done={
+          focusableElements.length > 0
+            ? `Check complete: ${focusableElements.length} focusable element${focusableElements.length === 1 ? "" : "s"}, ${issues.length} issue${issues.length === 1 ? "" : "s"}.`
+            : null
+        }
+      />
       {error && (
         <div className="p-4 badge-fail rounded-lg" role="alert">
           {error}
@@ -83,7 +92,12 @@ export default function KeyboardNavigationChecker() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="bg-white/5 p-6 rounded-lg border border-white/8">
             <h3 className="text-h3 text-white mb-4">Focusable Elements</h3>
-            <div className="space-y-2 max-h-[400px] overflow-y-auto">
+            <div
+              className="focus-ring space-y-2 max-h-[400px] overflow-y-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Focusable elements"
+            >
               {focusableElements.map((el, index) => (
                 <div
                   key={index}
@@ -120,7 +134,12 @@ export default function KeyboardNavigationChecker() {
 
           <div className="bg-white/5 p-6 rounded-lg border border-white/8">
             <h3 className="text-h3 text-white mb-4">Issues Found</h3>
-            <div className="space-y-4 max-h-[400px] overflow-y-auto">
+            <div
+              className="focus-ring space-y-4 max-h-[400px] overflow-y-auto"
+              tabIndex={0}
+              role="region"
+              aria-label="Issues found"
+            >
               {issues.map((issue, index) => (
                 <ViolationCard
                   key={index}

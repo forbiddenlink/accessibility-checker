@@ -6,6 +6,7 @@ import type {
 } from "@/utils/dynamicContentAnalyzer";
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 export default function DynamicContentAnalyzer() {
   const [url, setUrl] = useState("");
@@ -154,6 +155,10 @@ export default function DynamicContentAnalyzer() {
           </button>
         </div>
 
+        <AnalysisStatus
+          busy={loading}
+          done={results ? "Analysis complete. Results are below." : null}
+        />
         {error && (
           <div className="p-4 badge-fail rounded-lg" role="alert">
             {error}

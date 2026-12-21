@@ -122,4 +122,30 @@ describe("WebsiteAnalyzer against a real page", () => {
       { url: `${base}/clean`, reason: "injected failure" },
     ]);
   }, 60_000);
+
+  it("stops at the time budget and returns the pages it finished", async () => {
+    const a = new WebsiteAnalyzer({
+      createContext: (browser) => browser.newContext(),
+      budgetMs: 1_500,
+    });
+    const original = (
+      a as unknown as {
+        analyzePage: (p: unknown, u: string, t: number) => Promise<unknown>;
+      }
+    ).analyzePage.bind(a);
+    (a as unknown as { analyzePage: typeof original }).analyzePage = async (
+      p,
+      u,
+      t,
+    ) => {
+      const result = await original(p, u, t);
+      await new Promise((r) => setTimeout(r, 2_000)); // overrun the budget
+      return result;
+    };
+
+    const result = await a.analyzeWebsite(`${base}/with-links`);
+
+    // /with-links links to /clean, but the budget ran out before it.
+    expect(result.pages.map((p) => p.path)).toEqual(["/with-links"]);
+  }, 60_000);
 });

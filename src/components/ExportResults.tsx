@@ -216,11 +216,15 @@ export default function ExportResults({
         </button>
       </div>
 
-      {statusMessage && (
-        <div className="mb-4 rounded-lg border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-400">
-          {statusMessage}
-        </div>
-      )}
+      {/* Always mounted: a live region added together with its text is
+          often not announced. */}
+      <div role="status" aria-atomic="true">
+        {statusMessage && (
+          <div className="mb-4 rounded-lg border border-green-500/20 bg-green-500/10 px-4 py-3 text-sm text-green-400">
+            {statusMessage}
+          </div>
+        )}
+      </div>
 
       <div
         ref={exportRef}

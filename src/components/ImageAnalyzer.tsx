@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { ImageAnalysisResult } from "@/utils/imageAnalyzer";
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 export default function ImageAnalyzer() {
   const [url, setUrl] = useState("");
@@ -72,6 +73,14 @@ export default function ImageAnalyzer() {
           </button>
         </div>
 
+        <AnalysisStatus
+          busy={loading}
+          done={
+            results.length > 0
+              ? `Analysis complete: ${results.length} image${results.length === 1 ? "" : "s"} checked.`
+              : null
+          }
+        />
         {error && (
           <div className="p-4 badge-fail rounded-lg" role="alert">
             {error}

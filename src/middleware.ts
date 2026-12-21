@@ -39,6 +39,20 @@ const analyzerLimit = redisConfigured
     })
   : null;
 
+// Per-IP limits do not bound total cost: many IPs (or a spoofed header) can
+// each take their own budget. This caps browser launches across all callers.
+const GLOBAL_ANALYZER_KEY = "analyze:global";
+const GLOBAL_ANALYZER_MAX = 30;
+const analyzerGlobalLimit = redisConfigured
+  ? new Ratelimit({
+      redis: Redis.fromEnv(),
+      limiter: Ratelimit.slidingWindow(GLOBAL_ANALYZER_MAX, "60 s"),
+      analytics: true,
+      prefix: "rl:analyze-global",
+      timeout: 1500,
+    })
+  : null;
+
 /**
  * Per-instance fixed-window counter used for analyzer routes when Redis is
  * not configured. It is not shared across serverless instances, so it is a
@@ -46,30 +60,41 @@ const analyzerLimit = redisConfigured
  * unbounded number of browsers against a single warm instance.
  */
 const FALLBACK_MAX = 5;
+// Per instance, so lower than the Redis-backed global cap.
+const FALLBACK_GLOBAL_MAX = 20;
 const FALLBACK_WINDOW_MS = 60_000;
 const FALLBACK_MAX_KEYS = 5_000;
-const fallbackBuckets = new Map<string, { count: number; reset: number }>();
+type Buckets = Map<string, { count: number; reset: number }>;
+const fallbackBuckets: Buckets = new Map();
+// Separate map: per-IP keys evict the oldest entry when full, and the shared
+// counter must never be evicted by a caller rotating through IPs.
+const fallbackGlobalBuckets: Buckets = new Map();
 
-function fallbackLimit(key: string, now = Date.now()) {
-  if (fallbackBuckets.size >= FALLBACK_MAX_KEYS) {
-    for (const [k, v] of fallbackBuckets) {
-      if (v.reset <= now) fallbackBuckets.delete(k);
+function fallbackLimit(
+  key: string,
+  max = FALLBACK_MAX,
+  buckets: Buckets = fallbackBuckets,
+  now = Date.now(),
+) {
+  if (buckets.size >= FALLBACK_MAX_KEYS) {
+    for (const [k, v] of buckets) {
+      if (v.reset <= now) buckets.delete(k);
     }
     // Still full of live buckets: drop the oldest so memory stays bounded.
-    if (fallbackBuckets.size >= FALLBACK_MAX_KEYS) {
-      const oldest = fallbackBuckets.keys().next().value;
-      if (oldest !== undefined) fallbackBuckets.delete(oldest);
+    if (buckets.size >= FALLBACK_MAX_KEYS) {
+      const oldest = buckets.keys().next().value;
+      if (oldest !== undefined) buckets.delete(oldest);
     }
   }
-  let bucket = fallbackBuckets.get(key);
+  let bucket = buckets.get(key);
   if (!bucket || bucket.reset <= now) {
     bucket = { count: 0, reset: now + FALLBACK_WINDOW_MS };
-    fallbackBuckets.set(key, bucket);
+    buckets.set(key, bucket);
   }
   bucket.count += 1;
   return {
-    success: bucket.count <= FALLBACK_MAX,
-    limit: FALLBACK_MAX,
+    success: bucket.count <= max,
+    limit: max,
     reset: bucket.reset,
     reason: undefined as string | undefined,
   };
@@ -94,9 +119,19 @@ export async function middleware(request: NextRequest) {
   // completely unthrottled, so they fall back to a local counter.
   const useFallback = !limiter && isAnalyzer;
   if (limiter || useFallback) {
-    const { success, limit, reset, reason } = limiter
+    let { success, limit, reset, reason } = limiter
       ? await limiter.limit(clientIp(request))
       : fallbackLimit(clientIp(request));
+    // Only spend the shared budget once this caller is within its own.
+    if (isAnalyzer && success && reason !== "timeout") {
+      ({ success, limit, reset, reason } = analyzerGlobalLimit
+        ? await analyzerGlobalLimit.limit(GLOBAL_ANALYZER_KEY)
+        : fallbackLimit(
+            GLOBAL_ANALYZER_KEY,
+            FALLBACK_GLOBAL_MAX,
+            fallbackGlobalBuckets,
+          ));
+    }
     if (isAnalyzer && reason === "timeout") {
       // A stalled Redis resolves success:true. Each analyzer call launches a
       // browser, so fail closed instead of allowing everything.

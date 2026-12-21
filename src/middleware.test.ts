@@ -55,6 +55,16 @@ describe("middleware rate limit timeout", () => {
     });
     expect((await run("/api/analyze-forms")).status).toBe(429);
   });
+
+  it("returns 429 when the global analyzer budget is spent", async () => {
+    limit.mockImplementation(async (key: string) =>
+      key === "analyze:global"
+        ? { success: false, limit: 30, reset: Date.now() + 1000 }
+        : { success: true, limit: 5, reset: Date.now() + 1000 },
+    );
+    expect((await run("/api/analyze-forms")).status).toBe(429);
+    expect((await run("/api/contrast")).status).toBe(200);
+  });
 });
 
 describe("middleware without Redis", () => {
@@ -87,6 +97,25 @@ describe("middleware without Redis", () => {
     for (let i = 0; i < 5; i++) await run("/api/analyze-forms", "198.51.100.1");
     expect((await run("/api/analyze-forms", "198.51.100.2")).status).toBe(200);
   });
+
+  it("caps analyzer launches across clients on one instance", async () => {
+    for (let i = 0; i < 20; i++) {
+      expect((await run("/api/analyze-forms", `192.0.2.${i}`)).status).toBe(
+        200,
+      );
+    }
+    expect((await run("/api/analyze-forms", "192.0.2.200")).status).toBe(429);
+  });
+
+  it("keeps the global cap when callers rotate through many IPs", async () => {
+    for (let i = 0; i < 20; i++) await run("/api/analyze-forms", `10.1.0.${i}`);
+    // Just enough distinct IPs to fill the 5000-key map and evict its
+    // oldest entries, without refilling a recreated shared counter.
+    for (let i = 0; i < 4_985; i++) {
+      await run("/api/analyze-forms", `10.2.${i >> 8}.${i & 255}`);
+    }
+    expect((await run("/api/analyze-forms", "10.3.0.1")).status).toBe(429);
+  }, 30_000);
 
   it("does not throttle the cheap public API", async () => {
     for (let i = 0; i < 30; i++) {
