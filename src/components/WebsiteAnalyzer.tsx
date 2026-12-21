@@ -6,6 +6,7 @@ import ViolationCard, {
   type NormalizedSeverity,
 } from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 // axe-core returns violations in rule-registration order, not by severity.
 // Established checkers (axe DevTools, WAVE) lead with what matters most, so
@@ -100,6 +101,14 @@ export default function WebsiteAnalyzer() {
         </button>
       </div>
 
+      <AnalysisStatus
+        busy={loading}
+        done={
+          results
+            ? `Analysis complete: ${results.pages.length} page${results.pages.length === 1 ? "" : "s"} analyzed, ${results.totalViolations} violation${results.totalViolations === 1 ? "" : "s"} found.`
+            : null
+        }
+      />
       {error && (
         <div
           id="website-url-error"

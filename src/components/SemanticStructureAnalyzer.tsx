@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 interface SemanticElement {
   tagName: string;
@@ -341,11 +342,19 @@ export default function SemanticStructureAnalyzer() {
         </button>
       </div>
 
+      <AnalysisStatus
+        busy={isAnalyzing}
+        done={
+          structure.length > 0
+            ? `Analysis complete: ${issues.length} issue${issues.length === 1 ? "" : "s"} found.`
+            : null
+        }
+      />
       {/* Results Section */}
       {structure.length > 0 && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* Structure Tree - Code Editor Style */}
-          <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] shadow-2xl">
+          <div className="rounded-xl overflow-hidden border border-white/10 bg-card shadow-2xl">
             <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5">
               <div className="flex space-x-2">
                 <div className="w-3 h-3 rounded-full bg-red-500/50"></div>
@@ -356,7 +365,12 @@ export default function SemanticStructureAnalyzer() {
                 structure.html
               </span>
             </div>
-            <div className="p-4 overflow-x-auto max-h-[500px] custom-scrollbar">
+            <div
+              className="focus-ring p-4 overflow-x-auto max-h-[500px] custom-scrollbar"
+              tabIndex={0}
+              role="region"
+              aria-label="Document structure"
+            >
               <div className="space-y-1 font-mono text-sm">
                 {renderStructureTree(structure)}
               </div>
@@ -364,7 +378,7 @@ export default function SemanticStructureAnalyzer() {
           </div>
 
           {/* Issues List - Console Style */}
-          <div className="rounded-xl overflow-hidden border border-white/10 bg-[#0d1117] shadow-2xl flex flex-col">
+          <div className="rounded-xl overflow-hidden border border-white/10 bg-card shadow-2xl flex flex-col">
             <div className="flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/5">
               <span className="text-xs text-muted-foreground font-mono uppercase tracking-widest">
                 Console Output
@@ -380,7 +394,12 @@ export default function SemanticStructureAnalyzer() {
                 </div>
               )}
             </div>
-            <div className="p-4 overflow-y-auto max-h-[500px] custom-scrollbar flex-1">
+            <div
+              className="focus-ring p-4 overflow-y-auto max-h-[500px] custom-scrollbar flex-1"
+              tabIndex={0}
+              role="region"
+              aria-label="Semantic issues"
+            >
               {issues.length === 0 ? (
                 <div className="text-green-400 font-mono text-sm">
                   <span className="text-green-500 opacity-50">➜</span> No

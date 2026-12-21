@@ -6,6 +6,7 @@ import type {
 } from "@/utils/formAnalyzer";
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
+import AnalysisStatus from "@/components/AnalysisStatus";
 
 export default function FormAccessibilityAnalyzer() {
   const [url, setUrl] = useState("");
@@ -70,6 +71,14 @@ export default function FormAccessibilityAnalyzer() {
           </button>
         </div>
 
+        <AnalysisStatus
+          busy={loading}
+          done={
+            results.length > 0
+              ? `Analysis complete: ${results.length} form${results.length === 1 ? "" : "s"} checked.`
+              : null
+          }
+        />
         {error && (
           <div className="p-4 badge-fail rounded-lg" role="alert">
             {error}
