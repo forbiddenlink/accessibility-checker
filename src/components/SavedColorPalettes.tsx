@@ -131,7 +131,13 @@ const SavedColorPalettes = forwardRef<
                 id="palette-name"
                 type="text"
                 onKeyDown={(e) => {
-                  if (e.key === "Enter") savePalette();
+                  if (e.key === "Enter") {
+                    // Focus moves to "Save Current" during this keydown; let
+                    // the Enter through and it clicks that button, reopening
+                    // the form.
+                    e.preventDefault();
+                    savePalette();
+                  }
                   if (e.key === "Escape") closeDialog();
                 }}
                 value={paletteName}
