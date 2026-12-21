@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 export default function CookieConsent() {
   const [showBanner, setShowBanner] = useState(false);
   const acceptRef = useRef<HTMLButtonElement>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const consent = localStorage.getItem("cookie-consent");
@@ -25,17 +26,17 @@ export default function CookieConsent() {
   // so without moving focus a keyboard user must tab the whole page to reach
   // it, while it covers whatever they focus down there.
   useEffect(() => {
-    if (showBanner) acceptRef.current?.focus();
+    if (!showBanner) return;
+    returnFocusRef.current = document.activeElement as HTMLElement | null;
+    acceptRef.current?.focus();
   }, [showBanner]);
 
-  const acceptCookies = () => {
-    localStorage.setItem("cookie-consent", "accepted");
+  // Escape dismisses without recording a choice, so the banner returns on
+  // the next visit. Focus goes back to whatever opened it.
+  const close = (choice?: "accepted" | "declined") => {
+    if (choice) localStorage.setItem("cookie-consent", choice);
     setShowBanner(false);
-  };
-
-  const declineCookies = () => {
-    localStorage.setItem("cookie-consent", "declined");
-    setShowBanner(false);
+    returnFocusRef.current?.focus();
   };
 
   if (!showBanner) return null;
@@ -43,17 +44,14 @@ export default function CookieConsent() {
   return (
     <div
       role="dialog"
-      aria-modal="true"
       aria-labelledby="cookie-consent-title"
       aria-describedby="cookie-consent-description"
       onKeyDown={(e) => {
-        if (e.key === "Escape") declineCookies();
+        if (e.key === "Escape") close();
       }}
       className="fixed bottom-0 left-0 right-0 z-50 p-4 sm:p-6"
     >
-      <div
-        className="max-w-4xl mx-auto glass-card rounded-xl p-6 border-[rgb(var(--rule))]"
-      >
+      <div className="max-w-4xl mx-auto glass-card rounded-xl p-6 border-[rgb(var(--rule))]">
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="flex-1">
             <h2 id="cookie-consent-title" className="font-semibold mb-1">
@@ -70,7 +68,7 @@ export default function CookieConsent() {
           <div className="flex gap-3 w-full sm:w-auto">
             <button
               type="button"
-              onClick={declineCookies}
+              onClick={() => close("declined")}
               className="focus-ring flex-1 sm:flex-none px-4 py-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors text-sm text-white"
             >
               Decline
@@ -78,7 +76,7 @@ export default function CookieConsent() {
             <button
               ref={acceptRef}
               type="button"
-              onClick={acceptCookies}
+              onClick={() => close("accepted")}
               className="focus-ring flex-1 sm:flex-none px-4 py-2 rounded-lg bg-white text-black hover:bg-gray-200 transition-colors text-sm font-medium"
             >
               Accept
