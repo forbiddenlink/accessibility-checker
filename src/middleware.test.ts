@@ -55,6 +55,16 @@ describe("middleware rate limit timeout", () => {
     });
     expect((await run("/api/analyze-forms")).status).toBe(429);
   });
+
+  it("returns 429 when the global analyzer budget is spent", async () => {
+    limit.mockImplementation(async (key: string) =>
+      key === "analyze:global"
+        ? { success: false, limit: 30, reset: Date.now() + 1000 }
+        : { success: true, limit: 5, reset: Date.now() + 1000 },
+    );
+    expect((await run("/api/analyze-forms")).status).toBe(429);
+    expect((await run("/api/contrast")).status).toBe(200);
+  });
 });
 
 describe("middleware without Redis", () => {
@@ -86,6 +96,15 @@ describe("middleware without Redis", () => {
   it("keeps buckets separate per client", async () => {
     for (let i = 0; i < 5; i++) await run("/api/analyze-forms", "198.51.100.1");
     expect((await run("/api/analyze-forms", "198.51.100.2")).status).toBe(200);
+  });
+
+  it("caps analyzer launches across clients on one instance", async () => {
+    for (let i = 0; i < 20; i++) {
+      expect((await run("/api/analyze-forms", `192.0.2.${i}`)).status).toBe(
+        200,
+      );
+    }
+    expect((await run("/api/analyze-forms", "192.0.2.200")).status).toBe(429);
   });
 
   it("does not throttle the cheap public API", async () => {
