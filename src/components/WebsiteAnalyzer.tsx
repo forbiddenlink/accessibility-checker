@@ -7,6 +7,7 @@ import ViolationCard, {
 } from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
 import AnalysisStatus from "@/components/AnalysisStatus";
+import { apiErrorMessage, parseApiBody } from "@/utils/apiResponse";
 
 // axe-core returns violations in rule-registration order, not by severity.
 // Established checkers (axe DevTools, WAVE) lead with what matters most, so
@@ -53,11 +54,14 @@ export default function WebsiteAnalyzer() {
         body: JSON.stringify({ url }),
       });
 
-      const data = await response.json();
+      const data = await parseApiBody(response);
       if (!response.ok) {
         const reason = data?.failedPages?.[0]?.reason;
-        const message = data?.error || "Failed to analyze website";
+        const message = apiErrorMessage(response, data);
         throw new Error(reason ? `${message} (${reason})` : message);
+      }
+      if (!data?.results) {
+        throw new Error("Analysis returned an unreadable response");
       }
 
       setResults(data.results);
@@ -76,12 +80,23 @@ export default function WebsiteAnalyzer() {
     <div className="space-y-6">
       <h2 className="text-h3 text-white">Website Analyzer</h2>
 
-      <div className="flex flex-wrap gap-4">
+      <form
+        className="flex flex-wrap items-end gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!loading && url) void handleAnalyze();
+        }}
+      >
         <div className="relative flex-1 group">
+          <label
+            htmlFor="website-url"
+            className="block mb-1 text-sm text-muted-foreground"
+          >
+            Website URL to analyze
+          </label>
           <input
             type="url"
             id="website-url"
-            aria-label="Website URL to analyze"
             aria-invalid={Boolean(error)}
             aria-describedby={error ? "website-url-error" : undefined}
             value={url}
@@ -91,15 +106,14 @@ export default function WebsiteAnalyzer() {
           />
         </div>
         <button
-          type="button"
-          onClick={handleAnalyze}
+          type="submit"
           disabled={loading || !url}
           aria-busy={loading}
           className="focus-ring px-6 py-3 bg-white text-black font-semibold rounded-lg hover:bg-white/90 disabled:opacity-50 transition-all"
         >
           {loading ? "Analyzing..." : "Analyze"}
         </button>
-      </div>
+      </form>
 
       <AnalysisStatus
         busy={loading}

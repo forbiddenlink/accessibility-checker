@@ -14,7 +14,7 @@ vi.mock("@upstash/ratelimit", () => {
   return { Ratelimit };
 });
 
-describe("middleware rate limit timeout", () => {
+describe("proxy rate limit timeout", () => {
   beforeEach(() => {
     vi.resetModules();
     limit.mockReset();
@@ -23,8 +23,8 @@ describe("middleware rate limit timeout", () => {
   });
 
   const run = async (path: string) => {
-    const { middleware } = await import("./middleware");
-    return middleware(new NextRequest(`https://example.com${path}`));
+    const { proxy } = await import("./proxy");
+    return proxy(new NextRequest(`https://example.com${path}`));
   };
 
   it("fails closed with 503 on analyzer routes when the limiter times out", async () => {
@@ -67,7 +67,7 @@ describe("middleware rate limit timeout", () => {
   });
 });
 
-describe("middleware without Redis", () => {
+describe("proxy without Redis", () => {
   beforeEach(() => {
     vi.resetModules();
     limit.mockReset();
@@ -76,10 +76,10 @@ describe("middleware without Redis", () => {
   });
 
   const run = async (path: string, ip = "203.0.113.7") => {
-    const { middleware } = await import("./middleware");
-    return middleware(
+    const { proxy } = await import("./proxy");
+    return proxy(
       new NextRequest(`https://example.com${path}`, {
-        headers: { "x-real-ip": ip },
+        headers: { "x-vercel-forwarded-for": ip },
       }),
     );
   };
@@ -121,5 +121,41 @@ describe("middleware without Redis", () => {
     for (let i = 0; i < 30; i++) {
       expect((await run("/api/contrast")).status).toBe(200);
     }
+  });
+});
+
+describe("proxy rate limit key", () => {
+  beforeEach(() => {
+    vi.resetModules();
+    limit.mockReset();
+    limit.mockResolvedValue({ success: true, limit: 20, reset: 0 });
+    process.env.UPSTASH_REDIS_REST_URL = "https://example.invalid";
+    process.env.UPSTASH_REDIS_REST_TOKEN = "x";
+  });
+
+  const keyFor = async (headers: Record<string, string>) => {
+    const { proxy } = await import("./proxy");
+    await proxy(
+      new NextRequest("https://example.com/api/contrast", { headers }),
+    );
+    return limit.mock.calls[0][0];
+  };
+
+  it("keys on the platform IP and ignores spoofable headers", async () => {
+    expect(
+      await keyFor({
+        "x-vercel-forwarded-for": "203.0.113.9",
+        "x-real-ip": "1.1.1.1",
+        "x-forwarded-for": "2.2.2.2",
+      }),
+    ).toBe("203.0.113.9");
+  });
+
+  it("does not let x-forwarded-for or x-real-ip pick the bucket", async () => {
+    const a = await keyFor({ "x-forwarded-for": "2.2.2.2" });
+    limit.mockClear();
+    const b = await keyFor({ "x-real-ip": "3.3.3.3" });
+    expect(a).toBe(b);
+    expect(a).not.toBe("2.2.2.2");
   });
 });

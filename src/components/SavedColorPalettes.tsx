@@ -59,17 +59,20 @@ const SavedColorPalettes = forwardRef<
       setPalettes(validatedPalettes);
     }, []);
 
-    // Save palettes to localStorage whenever they change
-    useEffect(() => {
+    // Persist only on explicit changes. A persist-on-every-change effect would
+    // run on mount with the empty initial state and overwrite stored palettes
+    // (and under StrictMode the second load would then read the empty list).
+    const updatePalettes = (next: SavedPalette[]) => {
+      setPalettes(next);
       try {
         localStorage.setItem(
           "accessibilityPalettes",
-          stringifySavedPalettes(palettes),
+          stringifySavedPalettes(next),
         );
       } catch (error) {
         console.error("Failed to persist palettes:", error);
       }
-    }, [palettes]);
+    };
 
     const savePalette = () => {
       const newPalette: SavedPalette = {
@@ -81,14 +84,14 @@ const SavedColorPalettes = forwardRef<
         timestamp: Date.now(),
       };
 
-      setPalettes([...palettes, newPalette]);
+      updatePalettes([...palettes, newPalette]);
       setPaletteName("");
       setStatus(`Saved ${newPalette.name}.`);
       closeDialog();
     };
 
     const deletePalette = (palette: SavedPalette) => {
-      setPalettes(palettes.filter((p) => p.id !== palette.id));
+      updatePalettes(palettes.filter((p) => p.id !== palette.id));
       setStatus(`Deleted ${palette.name}.`);
       // The focused button is gone; keep focus in this section.
       openButtonRef.current?.focus();

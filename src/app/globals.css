@@ -39,7 +39,7 @@
   --rule: 21, 19, 15;
   --inverse-bg: 21, 19, 15;
   --inverse-fg: 244, 241, 234;
-  --inverse-muted: 168, 162, 148;
+  --inverse-muted: 186, 180, 166;
   --badge-pass-fg: 21, 101, 52;
   --badge-fail-fg: 155, 28, 28;
   --badge-warn-fg: 133, 77, 14;
@@ -87,68 +87,68 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-  --background: 17, 16, 14;
-  --foreground: 239, 235, 225;
-  --card: 26, 24, 21;
-  --card-foreground: 239, 235, 225;
-  --elevated: 26, 24, 21;
-  --popover: 26, 24, 21;
-  --popover-foreground: 239, 235, 225;
-  --primary: 239, 235, 225;
-  --primary-foreground: 17, 16, 14;
-  --secondary: 38, 35, 31;
-  --secondary-foreground: 239, 235, 225;
-  --muted: 38, 35, 31;
-  --muted-foreground: 168, 162, 148;
-  --accent: 255, 133, 102;
-  --accent-foreground: 17, 16, 14;
-  --destructive: 252, 165, 165;
-  --destructive-foreground: 17, 16, 14;
-  --success: 134, 239, 172;
-  --success-foreground: 17, 16, 14;
-  --warning: 250, 204, 21;
-  --warning-foreground: 17, 16, 14;
-  --border: 239, 235, 225;
-  --border-opacity: 0.2;
-  --input: 239, 235, 225;
-  --ring: 255, 133, 102;
-  --rule: 239, 235, 225;
-  --inverse-bg: 239, 235, 225;
-  --inverse-fg: 17, 16, 14;
-  --inverse-muted: 94, 89, 78;
-  --badge-pass-fg: 134, 239, 172;
-  --badge-fail-fg: 252, 165, 165;
-  --badge-warn-fg: 250, 204, 21;
-  --badge-info-fg: 239, 235, 225;
-  --color-white: #efebe1;
-  --color-black: #11100e;
-  --color-gray-200: #c9c3b4;
-  --color-gray-300: #c9c3b4;
-  --color-gray-400: #a8a294;
-  --color-red-300: #fca5a5;
-  --color-red-400: #fca5a5;
-  --color-red-500: #f87171;
-  --color-red-600: #fca5a5;
-  --color-green-400: #86efac;
-  --color-green-500: #4ade80;
-  --color-green-600: #86efac;
-  --color-yellow-400: #facc15;
-  --color-yellow-500: #facc15;
-  --color-blue-200: #c9c3b4;
-  --color-blue-300: #c9c3b4;
-  --color-blue-400: #c9c3b4;
-  --color-blue-500: #a8a294;
-  --color-blue-600: #8a8478;
-  --color-blue-700: #6e6a5f;
-  --color-indigo-200: #c9c3b4;
-  --color-indigo-300: #c9c3b4;
-  --color-indigo-400: #c9c3b4;
-  --color-purple-400: #c9c3b4;
-  --color-purple-500: #a8a294;
-  --color-purple-700: #c9c3b4;
-  --color-purple-100: #2a2722;
-  --color-red-100: #3a1f1c;
-  --color-green-100: #1d2e22;
+    --background: 17, 16, 14;
+    --foreground: 239, 235, 225;
+    --card: 26, 24, 21;
+    --card-foreground: 239, 235, 225;
+    --elevated: 26, 24, 21;
+    --popover: 26, 24, 21;
+    --popover-foreground: 239, 235, 225;
+    --primary: 239, 235, 225;
+    --primary-foreground: 17, 16, 14;
+    --secondary: 38, 35, 31;
+    --secondary-foreground: 239, 235, 225;
+    --muted: 38, 35, 31;
+    --muted-foreground: 186, 180, 166;
+    --accent: 255, 133, 102;
+    --accent-foreground: 17, 16, 14;
+    --destructive: 252, 165, 165;
+    --destructive-foreground: 17, 16, 14;
+    --success: 134, 239, 172;
+    --success-foreground: 17, 16, 14;
+    --warning: 250, 204, 21;
+    --warning-foreground: 17, 16, 14;
+    --border: 239, 235, 225;
+    --border-opacity: 0.2;
+    --input: 239, 235, 225;
+    --ring: 255, 133, 102;
+    --rule: 239, 235, 225;
+    --inverse-bg: 239, 235, 225;
+    --inverse-fg: 17, 16, 14;
+    --inverse-muted: 94, 89, 78;
+    --badge-pass-fg: 134, 239, 172;
+    --badge-fail-fg: 252, 165, 165;
+    --badge-warn-fg: 250, 204, 21;
+    --badge-info-fg: 239, 235, 225;
+    --color-white: #efebe1;
+    --color-black: #11100e;
+    --color-gray-200: #c9c3b4;
+    --color-gray-300: #c9c3b4;
+    --color-gray-400: #a8a294;
+    --color-red-300: #fca5a5;
+    --color-red-400: #fca5a5;
+    --color-red-500: #f87171;
+    --color-red-600: #fca5a5;
+    --color-green-400: #86efac;
+    --color-green-500: #4ade80;
+    --color-green-600: #86efac;
+    --color-yellow-400: #facc15;
+    --color-yellow-500: #facc15;
+    --color-blue-200: #c9c3b4;
+    --color-blue-300: #c9c3b4;
+    --color-blue-400: #c9c3b4;
+    --color-blue-500: #a8a294;
+    --color-blue-600: #8a8478;
+    --color-blue-700: #6e6a5f;
+    --color-indigo-200: #c9c3b4;
+    --color-indigo-300: #c9c3b4;
+    --color-indigo-400: #c9c3b4;
+    --color-purple-400: #c9c3b4;
+    --color-purple-500: #a8a294;
+    --color-purple-700: #c9c3b4;
+    --color-purple-100: #2a2722;
+    --color-red-100: #3a1f1c;
+    --color-green-100: #1d2e22;
   }
 }
 
@@ -166,7 +166,7 @@
   --secondary: 38, 35, 31;
   --secondary-foreground: 239, 235, 225;
   --muted: 38, 35, 31;
-  --muted-foreground: 168, 162, 148;
+  --muted-foreground: 186, 180, 166;
   --accent: 255, 133, 102;
   --accent-foreground: 17, 16, 14;
   --destructive: 252, 165, 165;
@@ -225,7 +225,9 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: "calt" 1;
   -webkit-font-smoothing: antialiased;
-  transition: background-color 150ms ease, color 150ms ease;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
 }
 
 h1,
@@ -576,4 +578,10 @@ input:not([type="color"]):not([type="checkbox"]):not([type="radio"]),
 select,
 textarea {
   border-color: rgb(var(--rule) / 0.55);
+}
+
+/* Keep focused elements clear of the sticky masthead and the cookie banner. */
+html {
+  scroll-padding-top: 5rem;
+  scroll-padding-bottom: 8rem;
 }

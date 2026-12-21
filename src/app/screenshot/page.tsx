@@ -45,11 +45,14 @@ export default function ScreenshotDemo() {
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="glass-morphism p-8 rounded-xl">
         <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-semibold text-foreground">
+          <h1 className="text-2xl font-semibold text-foreground">
             Check Color Contrast
-          </h2>
+          </h1>
           <div className="flex items-center space-x-2">
-            <div className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-400/20 text-blue-200 text-xs cursor-help">
+            <div
+              className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-blue-400/20 text-blue-200 text-xs"
+              aria-hidden="true"
+            >
               ?
             </div>
           </div>
@@ -104,7 +107,11 @@ export default function ScreenshotDemo() {
         </div>
 
         <div className="mt-8">
-          <button className="btn-accent w-full py-3 px-6">
+          <button
+            type="button"
+            disabled
+            className="btn-accent w-full py-3 px-6 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Check Contrast
           </button>
         </div>
@@ -176,10 +183,18 @@ export default function ScreenshotDemo() {
         </div>
 
         <div className="flex justify-end space-x-4">
-          <button className="px-4 py-2 text-blue-400 hover:text-blue-300 font-medium">
+          <button
+            type="button"
+            disabled
+            className="px-4 py-2 text-blue-400 font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Save Palette
           </button>
-          <button className="px-4 py-2 bg-white text-black rounded-lg hover:bg-gray-200 font-medium">
+          <button
+            type="button"
+            disabled
+            className="px-4 py-2 bg-white text-black rounded-lg font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+          >
             Export Results
           </button>
         </div>

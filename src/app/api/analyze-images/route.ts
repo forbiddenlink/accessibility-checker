@@ -33,7 +33,20 @@ export async function POST(request: Request) {
     try {
       const context = await createGuardedContext(browser);
       const page = await context.newPage();
-      await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+      try {
+        await page.goto(url, { waitUntil: "networkidle", timeout: 30000 });
+      } catch (error) {
+        // The target site failing to load is an upstream failure, not an app
+        // bug: answer 502 and keep it out of Sentry.
+        console.error(
+          "Image analysis target failed to load:",
+          error instanceof Error ? error.message : "Unknown error",
+        );
+        return NextResponse.json(
+          { error: "Could not load the requested page" },
+          { status: 502 },
+        );
+      }
 
       const analyzer = new ImageAnalyzer(page);
       const results = await analyzer.analyzeImages();

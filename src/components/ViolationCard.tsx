@@ -85,6 +85,8 @@ export default function ViolationCard({
         <code
           className="code-block block px-3 py-2 text-xs text-muted-foreground overflow-x-auto"
           tabIndex={0}
+          role="region"
+          aria-label="Affected element HTML"
         >
           {element}
         </code>

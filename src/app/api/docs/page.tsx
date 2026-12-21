@@ -9,9 +9,7 @@ export const metadata: Metadata = {
 export default function ApiDocs() {
   return (
     <div className="max-w-4xl mx-auto py-12 px-4">
-      <h1 className="text-h1 mb-8 font-display">
-        API Documentation
-      </h1>
+      <h1 className="text-h1 mb-8 font-display">API Documentation</h1>
 
       <div className="space-y-12">
         {/* Introduction */}
@@ -54,7 +52,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Request Body
               </h4>
-              <pre className="code-block p-4 text-green-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-green-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`{
   "foreground": "#000000",  // Hex color code for text
   "background": "#FFFFFF"   // Hex color code for background
@@ -66,7 +69,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Response
               </h4>
-              <pre className="code-block p-4 text-green-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-green-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`{
   "contrast": 21,          // Contrast ratio
   "AA": {
@@ -87,7 +95,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Example Usage
               </h4>
-              <pre className="code-block p-4 text-blue-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-blue-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`fetch('/api/v1/contrast', {
   method: 'POST',
   headers: {
@@ -121,7 +134,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Request Body
               </h4>
-              <pre className="code-block p-4 text-green-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-green-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`{
   "color": "#1A365D",     // Base hex color code
   "type": "accessible"    // Optional: "accessible" | "analogous" | "all"
@@ -133,7 +151,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Response
               </h4>
-              <pre className="code-block p-4 text-green-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-green-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`{
   "palettes": [
     {
@@ -170,7 +193,12 @@ export default function ApiDocs() {
               <h4 className="text-body-sm font-medium text-white mb-2">
                 Example Usage
               </h4>
-              <pre className="code-block p-4 text-blue-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-blue-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`fetch('/api/v1/palettes', {
   method: 'POST',
   headers: {
@@ -200,7 +228,12 @@ export default function ApiDocs() {
                 <h4 className="text-body-sm font-medium text-white mb-2">
                   400 Bad Request
                 </h4>
-                <pre className="code-block p-4 text-red-400" tabIndex={0}>
+                <pre
+                  className="code-block p-4 text-red-400"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Code example"
+                >
                   {`{
   "error": "Both foreground and background colors are required"
 }`}
@@ -211,7 +244,12 @@ export default function ApiDocs() {
                 <h4 className="text-body-sm font-medium text-white mb-2">
                   400 Invalid Format
                 </h4>
-                <pre className="code-block p-4 text-red-400" tabIndex={0}>
+                <pre
+                  className="code-block p-4 text-red-400"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Code example"
+                >
                   {`{
   "error": "Colors must be in valid hex format (e.g., #FF0000)"
 }`}
@@ -222,7 +260,12 @@ export default function ApiDocs() {
                 <h4 className="text-body-sm font-medium text-white mb-2">
                   500 Internal Server Error
                 </h4>
-                <pre className="code-block p-4 text-red-400" tabIndex={0}>
+                <pre
+                  className="code-block p-4 text-red-400"
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Code example"
+                >
                   {`{
   "error": "Internal server error"
 }`}
@@ -256,7 +299,12 @@ export default function ApiDocs() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="glass-card rounded-lg p-6">
               <h3 className="text-h3 text-white mb-4">JavaScript</h3>
-              <pre className="code-block p-4 text-yellow-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-yellow-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`// npm install accessibility-checker-api
 
 import { AccessibilityChecker } from 'accessibility-checker-api';
@@ -268,7 +316,12 @@ const result = await checker.checkContrast('#000000', '#FFFFFF');`}
 
             <div className="glass-card rounded-lg p-6">
               <h3 className="text-h3 text-white mb-4">Python</h3>
-              <pre className="code-block p-4 text-yellow-400" tabIndex={0}>
+              <pre
+                className="code-block p-4 text-yellow-400"
+                tabIndex={0}
+                role="region"
+                aria-label="Code example"
+              >
                 {`# pip install accessibility-checker
 
 from accessibility_checker import ContrastChecker

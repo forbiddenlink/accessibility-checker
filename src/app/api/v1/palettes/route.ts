@@ -129,7 +129,16 @@ function generateAnalogousPalette(baseColor: string): ColorPalette["colors"] {
 
 export async function POST(request: Request) {
   try {
-    const { color, type = "accessible" } = await request.json();
+    let payload: { color?: string; type?: string };
+    try {
+      payload = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Request body must be valid JSON" },
+        { status: 400 },
+      );
+    }
+    const { color, type = "accessible" } = payload ?? {};
 
     // Validate input
     if (!color) {

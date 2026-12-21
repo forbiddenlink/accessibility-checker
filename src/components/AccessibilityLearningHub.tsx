@@ -58,6 +58,41 @@ const INITIAL_RESOURCES: LearningResource[] = [
   },
 ];
 
+// Resource bodies are plain text with "•" bullet lines; render real lists.
+function ResourceBody({ content }: { content: string }) {
+  const blocks: { type: "p" | "ul"; lines: string[] }[] = [];
+  for (const raw of content.split("\n")) {
+    const line = raw.trim();
+    if (!line) continue;
+    const bullet = line.startsWith("•");
+    const text = bullet ? line.replace(/^•\s*/, "") : line;
+    const last = blocks[blocks.length - 1];
+    if (bullet) {
+      if (last?.type === "ul") last.lines.push(text);
+      else blocks.push({ type: "ul", lines: [text] });
+    } else if (last?.type === "p") {
+      last.lines.push(text);
+    } else {
+      blocks.push({ type: "p", lines: [text] });
+    }
+  }
+  return (
+    <div className="text-muted-foreground mb-6 text-sm leading-relaxed space-y-3 md:col-start-2">
+      {blocks.map((b, i) =>
+        b.type === "ul" ? (
+          <ul key={i} className="list-disc pl-5 space-y-1">
+            {b.lines.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        ) : (
+          <p key={i}>{b.lines.join(" ")}</p>
+        ),
+      )}
+    </div>
+  );
+}
+
 export default function AccessibilityLearningHub() {
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedDifficulty, setSelectedDifficulty] = useState<string>("all");
@@ -161,6 +196,15 @@ export default function AccessibilityLearningHub() {
         </div>
       </div>
 
+      <p role="status" className="sr-only">
+        {`${filteredResources.length} resource${filteredResources.length === 1 ? "" : "s"} shown.`}
+      </p>
+      {filteredResources.length === 0 && (
+        <p className="py-8 text-muted-foreground">
+          No resources match these filters yet. Try another category or level.
+        </p>
+      )}
+
       {/* Resources Grid */}
       <div className="border-t border-[rgb(var(--rule))] divide-y divide-[rgb(var(--rule)/0.28)]">
         {filteredResources.map((resource) => (
@@ -188,9 +232,7 @@ export default function AccessibilityLearningHub() {
               </span>
             </div>
 
-            <p className="text-muted-foreground mb-6 whitespace-pre-line text-sm leading-relaxed md:col-start-2">
-              {resource.content}
-            </p>
+            <ResourceBody content={resource.content} />
 
             <div className="flex flex-wrap gap-2 mt-auto md:col-start-2">
               {resource.tags.map((tag) => (

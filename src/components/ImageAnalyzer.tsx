@@ -3,6 +3,7 @@ import type { ImageAnalysisResult } from "@/utils/imageAnalyzer";
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForCode } from "@/utils/wcagCriteria";
 import AnalysisStatus from "@/components/AnalysisStatus";
+import { readApiJson } from "@/utils/apiResponse";
 
 export default function ImageAnalyzer() {
   const [url, setUrl] = useState("");
@@ -23,10 +24,7 @@ export default function ImageAnalyzer() {
         body: JSON.stringify({ url }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Failed to analyze images");
-      }
+      const data = await readApiJson(response);
 
       setResults(data.results);
     } catch (err) {
@@ -55,23 +53,37 @@ export default function ImageAnalyzer() {
       </div>
 
       <div className="space-y-6">
-        <div className="flex flex-wrap gap-4">
-          <input
-            type="url"
-            value={url}
-            onChange={(e) => setUrl(e.target.value)}
-            placeholder="Enter website URL"
-            className="flex-1 px-4 py-2 rounded-lg bg-black/50 border border-white/10 text-white placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
-            aria-label="Website URL"
-          />
+        <form
+          className="flex flex-wrap items-end gap-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!loading && url) void handleAnalyze();
+          }}
+        >
+          <div className="flex-1">
+            <label
+              htmlFor="image-url"
+              className="block mb-1 text-sm text-muted-foreground"
+            >
+              Page URL for image analysis
+            </label>
+            <input
+              id="image-url"
+              type="url"
+              value={url}
+              onChange={(e) => setUrl(e.target.value)}
+              placeholder="https://example.com"
+              className="flex-1 px-4 py-2 rounded-lg bg-black/50 border border-white/10 text-white placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent"
+            />
+          </div>
           <button
-            onClick={handleAnalyze}
+            type="submit"
             disabled={loading || !url}
             className="focus-ring px-6 py-2 bg-white text-black font-semibold rounded-lg hover:bg-white/90 disabled:opacity-50"
           >
             {loading ? "Analyzing..." : "Analyze Images"}
           </button>
-        </div>
+        </form>
 
         <AnalysisStatus
           busy={loading}
