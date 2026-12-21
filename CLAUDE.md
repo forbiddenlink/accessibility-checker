@@ -56,7 +56,7 @@ but are not the enforced linter.
 - `src/components` - one component per analyser/feature (e.g. `WebsiteAnalyzer.tsx`,
   `ColorContrastChecker.tsx`, `KeyboardNavigationChecker.tsx`)
 - `src/hooks`, `src/utils`, `src/types`, `src/mocks` (MSW mocks for tests)
-- `src/middleware.ts` - Upstash rate limiting on `/api/*`
+- `src/proxy.ts` - Upstash rate limiting on `/api/*`
 - `e2e/` - Playwright specs (`analyzers.spec.ts`, `core-journey.spec.ts`)
 
 ## Env vars

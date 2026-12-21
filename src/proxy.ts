@@ -101,17 +101,20 @@ function fallbackLimit(
 }
 
 function clientIp(request: NextRequest): string {
-  // Prefer the platform-set header: x-forwarded-for is client-supplied, so on
-  // any host that does not normalise it a caller can mint a fresh bucket per
-  // request just by varying the header.
-  return (
-    request.headers.get("x-real-ip") ??
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    "127.0.0.1"
-  );
+  // Only the platform-set header is trusted: Vercel overwrites
+  // x-vercel-forwarded-for, whereas x-real-ip and x-forwarded-for pass through
+  // client-supplied values, so a caller could mint a fresh bucket per request.
+  const platform = request.headers
+    .get("x-vercel-forwarded-for")
+    ?.split(",")[0]
+    ?.trim();
+  if (platform) return platform;
+  // Local dev has no platform header. Anywhere else, a missing header means
+  // the proxy chain is unknown, so share one bucket rather than trust input.
+  return process.env.NODE_ENV === "production" ? "unknown" : "127.0.0.1";
 }
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const isAnalyzer = request.nextUrl.pathname.startsWith("/api/analyze-");
 
   const limiter = isAnalyzer ? analyzerLimit : publicApiLimit;
