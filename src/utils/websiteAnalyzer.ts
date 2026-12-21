@@ -30,7 +30,16 @@ export interface WebsiteAnalyzerOptions {
    * to scan a fixture served from localhost, which the guard rightly blocks.
    */
   createContext?: (browser: Browser) => Promise<BrowserContext>;
+  /**
+   * Wall-clock budget for the whole crawl. The API route is killed at its
+   * maxDuration (60s), so the crawl stops early and returns the pages it has
+   * rather than losing everything to the platform timeout.
+   */
+  budgetMs?: number;
 }
+
+const DEFAULT_BUDGET_MS = 45_000;
+const PAGE_TIMEOUT_MS = 30_000;
 
 export interface PageAnalysisResult {
   path: string;
@@ -49,9 +58,11 @@ export class WebsiteAnalyzer {
   private visitedUrls: Set<string> = new Set();
   private maxPages: number = 10;
   private createContext: (browser: Browser) => Promise<BrowserContext>;
+  private budgetMs: number;
 
   constructor(options: WebsiteAnalyzerOptions = {}) {
     this.createContext = options.createContext ?? createGuardedContext;
+    this.budgetMs = options.budgetMs ?? DEFAULT_BUDGET_MS;
   }
 
   async initialize() {
@@ -70,50 +81,28 @@ export class WebsiteAnalyzer {
     this.visitedUrls.clear();
   }
 
-  private async crawlPage(
-    currentUrl: string,
-    baseUrl: string,
-  ): Promise<string[]> {
-    if (!this.context) throw new Error("Browser context not initialized");
+  /** Same-host links on an already-loaded page, so it is not loaded twice. */
+  private async collectLinks(page: Page, baseUrl: string): Promise<string[]> {
+    const links = await page.evaluate(() =>
+      Array.from(document.querySelectorAll("a[href]"))
+        .map((a) => a.getAttribute("href"))
+        .filter(
+          (href) =>
+            href && !href.startsWith("#") && !href.startsWith("mailto:"),
+        )
+        .map((href) => new URL(href!, window.location.href).href),
+    );
 
-    const page = await this.context.newPage();
-    const newUrls: string[] = [];
-
-    try {
-      await page.goto(currentUrl, { waitUntil: "networkidle", timeout: 30000 });
-      this.visitedUrls.add(currentUrl);
-
-      // Get all links on the page
-      const links = await page.evaluate(() => {
-        return Array.from(document.querySelectorAll("a[href]"))
-          .map((a) => a.getAttribute("href"))
-          .filter(
-            (href) =>
-              href && !href.startsWith("#") && !href.startsWith("mailto:"),
-          )
-          .map((href) => new URL(href!, window.location.href).href);
-      });
-
-      // Filter links to only include those from the same domain
-      const baseUrlObj = new URL(baseUrl);
-      newUrls.push(
-        ...links.filter((url) => {
-          try {
-            const urlObj = new URL(url);
-            return (
-              urlObj.hostname === baseUrlObj.hostname &&
-              !this.visitedUrls.has(url)
-            );
-          } catch {
-            return false;
-          }
-        }),
-      );
-    } finally {
-      await page.close();
-    }
-
-    return newUrls;
+    const baseHost = new URL(baseUrl).hostname;
+    return links.filter((link) => {
+      try {
+        return (
+          new URL(link).hostname === baseHost && !this.visitedUrls.has(link)
+        );
+      } catch {
+        return false;
+      }
+    });
   }
 
   private async analyzePage(
@@ -188,9 +177,14 @@ export class WebsiteAnalyzer {
     let totalPasses = 0;
     const issueFrequency: Map<string, number> = new Map();
     const failedPages: FailedPage[] = [];
+    const deadline = Date.now() + this.budgetMs;
 
     try {
-      while (urlsToVisit.length > 0 && pages.length < this.maxPages) {
+      while (
+        urlsToVisit.length > 0 &&
+        pages.length < this.maxPages &&
+        Date.now() < deadline
+      ) {
         const currentUrl = urlsToVisit.shift()!;
 
         if (!this.visitedUrls.has(currentUrl)) {
@@ -203,7 +197,10 @@ export class WebsiteAnalyzer {
           try {
             await page.goto(currentUrl, {
               waitUntil: "networkidle",
-              timeout: 30000,
+              timeout: Math.max(
+                1_000,
+                Math.min(PAGE_TIMEOUT_MS, deadline - Date.now()),
+              ),
             });
             const pageResult = await this.analyzePage(
               page,
@@ -221,20 +218,23 @@ export class WebsiteAnalyzer {
               const count = issueFrequency.get(violation.id) || 0;
               issueFrequency.set(violation.id, count + 1);
             });
+
+            // Link discovery is best-effort: a page that was analyzed stays
+            // analyzed even if collecting its links fails.
+            try {
+              urlsToVisit.push(...(await this.collectLinks(page, url)));
+            } catch (error) {
+              console.error(
+                `Error collecting links from ${currentUrl}:`,
+                error,
+              );
+            }
           } catch (error) {
             console.error(`Error analyzing ${currentUrl}:`, error);
             failedPages.push({ url: currentUrl, reason: failureReason(error) });
             continue;
           } finally {
             await page.close();
-          }
-
-          // Link discovery is best-effort: a page that was analyzed stays
-          // analyzed even if collecting its links fails.
-          try {
-            urlsToVisit.push(...(await this.crawlPage(currentUrl, url)));
-          } catch (error) {
-            console.error(`Error collecting links from ${currentUrl}:`, error);
           }
         }
       }
