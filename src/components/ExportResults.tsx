@@ -274,17 +274,27 @@ export default function ExportResults({
                 <span
                   className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${wcagAA.normal ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
                 >
-                  {wcagAA.normal ? "✓" : "✗"}
+                  <span aria-hidden="true">{wcagAA.normal ? "✓" : "✗"}</span>
                 </span>
-                <span>Normal text (4.5:1)</span>
+                <span>
+                  <span className="sr-only">
+                    {wcagAA.normal ? "Pass: " : "Fail: "}
+                  </span>
+                  Normal text (4.5:1)
+                </span>
               </div>
               <div className="flex items-center">
                 <span
                   className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${wcagAA.large ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
                 >
-                  {wcagAA.large ? "✓" : "✗"}
+                  <span aria-hidden="true">{wcagAA.large ? "✓" : "✗"}</span>
                 </span>
-                <span>Large text (3:1)</span>
+                <span>
+                  <span className="sr-only">
+                    {wcagAA.large ? "Pass: " : "Fail: "}
+                  </span>
+                  Large text (3:1)
+                </span>
               </div>
             </div>
           </div>
@@ -296,17 +306,27 @@ export default function ExportResults({
                 <span
                   className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${wcagAAA.normal ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
                 >
-                  {wcagAAA.normal ? "✓" : "✗"}
+                  <span aria-hidden="true">{wcagAAA.normal ? "✓" : "✗"}</span>
                 </span>
-                <span>Normal text (7:1)</span>
+                <span>
+                  <span className="sr-only">
+                    {wcagAAA.normal ? "Pass: " : "Fail: "}
+                  </span>
+                  Normal text (7:1)
+                </span>
               </div>
               <div className="flex items-center">
                 <span
                   className={`w-5 h-5 mr-2 rounded-full flex items-center justify-center ${wcagAAA.large ? "bg-green-500/20 text-green-400" : "bg-red-500/20 text-red-400"}`}
                 >
-                  {wcagAAA.large ? "✓" : "✗"}
+                  <span aria-hidden="true">{wcagAAA.large ? "✓" : "✗"}</span>
                 </span>
-                <span>Large text (4.5:1)</span>
+                <span>
+                  <span className="sr-only">
+                    {wcagAAA.large ? "Pass: " : "Fail: "}
+                  </span>
+                  Large text (4.5:1)
+                </span>
               </div>
             </div>
           </div>

@@ -6,6 +6,7 @@ import type {
 import ViolationCard from "@/components/ViolationCard";
 import { criterionForKeyboardMessage } from "@/utils/wcagCriteria";
 import AnalysisStatus from "@/components/AnalysisStatus";
+import { readApiJson } from "@/utils/apiResponse";
 
 export default function KeyboardNavigationChecker() {
   const [url, setUrl] = useState("");
@@ -31,10 +32,7 @@ export default function KeyboardNavigationChecker() {
         body: JSON.stringify({ url }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data?.error || "Failed to analyze keyboard navigation");
-      }
+      const data = await readApiJson(response);
 
       setFocusableElements(data.results.focusableElements ?? []);
       setIssues(data.results.issues ?? []);
@@ -53,12 +51,23 @@ export default function KeyboardNavigationChecker() {
     <div className="space-y-6">
       <h2 className="text-h3 text-white">Keyboard Navigation</h2>
 
-      <div className="flex gap-4">
+      <form
+        className="flex items-end gap-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!isChecking && url) void checkKeyboardNavigation();
+        }}
+      >
         <div className="relative flex-1 group">
+          <label
+            htmlFor="keyboard-nav-url"
+            className="block mb-1 text-sm text-muted-foreground"
+          >
+            Page URL for keyboard navigation check
+          </label>
           <input
             type="url"
             id="keyboard-nav-url"
-            aria-label="Website URL for keyboard navigation check"
             placeholder="Enter website URL to check"
             className="relative w-full p-3 bg-black/50 border border-white/10 rounded-lg text-white placeholder-muted-foreground focus:outline-none focus:ring-1 focus:ring-accent transition-all"
             value={url}
@@ -66,13 +75,13 @@ export default function KeyboardNavigationChecker() {
           />
         </div>
         <button
-          onClick={checkKeyboardNavigation}
+          type="submit"
           disabled={isChecking || !url}
           className="px-6 py-3 bg-white text-black font-semibold rounded-lg disabled:opacity-50 hover:bg-white/90 transition-all focus:outline-none focus:ring-2 focus:ring-white/50"
         >
           {isChecking ? "Checking..." : "Check"}
         </button>
-      </div>
+      </form>
 
       <AnalysisStatus
         busy={isChecking}

@@ -295,11 +295,22 @@ export default function SemanticStructureAnalyzer() {
       {/* Hidden parser div */}
 
       {/* Input Section */}
-      <div className="space-y-4">
+      <form
+        className="space-y-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!isAnalyzing && htmlInput.trim()) analyzeSemanticStructure();
+        }}
+      >
         <div className="relative group">
+          <label
+            htmlFor="html-input"
+            className="block mb-1 text-sm text-muted-foreground"
+          >
+            HTML code to analyze
+          </label>
           <textarea
             id="html-input"
-            aria-label="HTML code to analyze"
             value={htmlInput}
             onChange={(e) => setHtmlInput(e.target.value)}
             placeholder="<!-- Paste your HTML here to analyze structure -->"
@@ -308,7 +319,7 @@ export default function SemanticStructureAnalyzer() {
           />
         </div>
         <button
-          onClick={analyzeSemanticStructure}
+          type="submit"
           disabled={isAnalyzing || !htmlInput.trim()}
           className="w-full px-4 py-3 bg-white text-black font-semibold rounded-lg disabled:opacity-50
                    hover:bg-white/90 transition-all flex items-center justify-center space-x-2"
@@ -340,7 +351,7 @@ export default function SemanticStructureAnalyzer() {
             </>
           )}
         </button>
-      </div>
+      </form>
 
       <AnalysisStatus
         busy={isAnalyzing}

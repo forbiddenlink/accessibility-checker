@@ -24,9 +24,10 @@ function ResultItem({ label, passed }: { label: string; passed: boolean }) {
             : "bg-destructive/20 text-destructive ring-1 ring-destructive/50"
         }`}
       >
-        {passed ? "✓" : "✗"}
+        <span aria-hidden="true">{passed ? "✓" : "✗"}</span>
       </div>
       <span className="text-foreground/80 text-body-sm font-medium">
+        <span className="sr-only">{passed ? "Pass: " : "Fail: "}</span>
         {label}
       </span>
     </div>
@@ -35,8 +36,7 @@ function ResultItem({ label, passed }: { label: string; passed: boolean }) {
 
 export default function ColorResult({ results, mode }: ColorResultProps) {
   // Common result box styles
-  const resultBoxClass =
-    "rounded-lg p-6 border border-white/8 bg-white/5";
+  const resultBoxClass = "rounded-lg p-6 border border-white/8 bg-white/5";
 
   if (mode === "APCA" && results.apca !== null) {
     const lc = Math.round(results.apca);
@@ -52,9 +52,9 @@ export default function ColorResult({ results, mode }: ColorResultProps) {
     return (
       <div className="space-y-8">
         <div className="text-center space-y-2">
-          <h2 className="text-caption text-muted-foreground uppercase tracking-widest">
+          <h3 className="text-caption text-muted-foreground uppercase tracking-widest">
             APCA Score
-          </h2>
+          </h3>
           <div
             className={`text-6xl font-black tracking-tighter ${getApcaColor(absLc)}`}
           >
@@ -100,9 +100,9 @@ export default function ColorResult({ results, mode }: ColorResultProps) {
   return (
     <div className="space-y-8">
       <div className="text-center space-y-2">
-        <h2 className="text-caption text-muted-foreground uppercase tracking-widest">
+        <h3 className="text-caption text-muted-foreground uppercase tracking-widest">
           Contrast Ratio
-        </h2>
+        </h3>
         <div
           className={`text-7xl font-black tracking-tighter ${getScoreColor(results.contrast)}`}
         >
@@ -112,12 +112,12 @@ export default function ColorResult({ results, mode }: ColorResultProps) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <div className={resultBoxClass}>
-          <h3 className="text-h3 text-white mb-6 flex items-center">
+          <h4 className="text-h3 text-white mb-6 flex items-center">
             <span className="badge-info px-3 py-1 rounded-md text-caption mr-3">
               AA
             </span>
             Level AA
-          </h3>
+          </h4>
           <div className="space-y-2">
             <ResultItem
               label="Normal Text (4.5:1)"
@@ -128,12 +128,12 @@ export default function ColorResult({ results, mode }: ColorResultProps) {
         </div>
 
         <div className={resultBoxClass}>
-          <h3 className="text-h3 text-white mb-6 flex items-center">
+          <h4 className="text-h3 text-white mb-6 flex items-center">
             <span className="bg-purple-500/15 text-purple-400 border border-purple-500/30 px-3 py-1 rounded-md text-caption mr-3">
               AAA
             </span>
             Level AAA
-          </h3>
+          </h4>
           <div className="space-y-2">
             <ResultItem label="Normal Text (7:1)" passed={results.AAA.normal} />
             <ResultItem label="Large Text (4.5:1)" passed={results.AAA.large} />

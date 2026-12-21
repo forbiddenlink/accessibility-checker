@@ -91,6 +91,10 @@ export default function ColorContrastChecker() {
   // Keyboard shortcuts
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Leave shortcuts alone while the user types in a multi-line field
+      // (for example the HTML pasted into the semantic analyzer).
+      if (e.target instanceof HTMLTextAreaElement) return;
+
       // Ctrl/Cmd + Enter to check contrast
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
         checkContrast();
@@ -130,17 +134,15 @@ export default function ColorContrastChecker() {
       >
         {/* Color Pickers - 4 cols */}
         <div className="col-span-1 md:col-span-4 glass-card rounded-xl p-6 space-y-6 relative overflow-hidden group">
-          
           <div className="relative z-10">
-            <h3 className="eyebrow mb-6">
-              Input Parameters
-            </h3>
+            <h3 className="eyebrow mb-6">Input Parameters</h3>
             <div className="space-y-6">
               <div className="space-y-2">
                 <ColorPicker
                   label="Foreground"
                   color={foregroundColor}
                   onChange={setForegroundColor}
+                  errorId="contrast-error"
                 />
               </div>
               <div className="space-y-2">
@@ -148,6 +150,7 @@ export default function ColorContrastChecker() {
                   label="Background"
                   color={backgroundColor}
                   onChange={setBackgroundColor}
+                  errorId="contrast-error"
                 />
               </div>
             </div>
@@ -242,6 +245,7 @@ export default function ColorContrastChecker() {
 
           {error.message && (
             <div
+              id="contrast-error"
               role="alert"
               className="mt-4 p-4 badge-fail rounded-lg text-sm"
             >
@@ -253,18 +257,16 @@ export default function ColorContrastChecker() {
         {/* Preview Card - 6 cols */}
         {results && (
           <div className="col-span-1 md:col-span-6 glass-card rounded-xl p-6 min-h-[300px] flex flex-col">
-            <h3 className="eyebrow mb-4">
-              Live Preview
-            </h3>
+            <h3 className="eyebrow mb-4">Live Preview</h3>
             <div
               className="flex-1 rounded-xl p-8 transition-colors duration-500 flex flex-col justify-center relative overflow-hidden shadow-2xl"
               style={{ backgroundColor, color: foregroundColor }}
             >
               <div className="relative z-10">
-                <h4 className="text-4xl font-bold mb-4 tracking-tight">
+                <p className="text-4xl font-bold mb-4 tracking-tight">
                   The quick brown fox.
-                </h4>
-                <p className="text-lg opacity-90 font-light leading-relaxed">
+                </p>
+                <p className="text-lg leading-relaxed">
                   Jumps over the lazy dog. Accessibility is essential for every
                   digital experience.
                 </p>
@@ -283,9 +285,7 @@ export default function ColorContrastChecker() {
         {/* Color blindness simulation - 6 cols */}
         {results && (
           <div className="col-span-1 md:col-span-6 glass-card rounded-xl p-6">
-            <h3 className="eyebrow mb-4">
-              Color Vision
-            </h3>
+            <h3 className="eyebrow mb-4">Color Vision</h3>
             <ColorBlindnessSimulation
               foregroundColor={foregroundColor}
               backgroundColor={backgroundColor}
@@ -296,9 +296,7 @@ export default function ColorContrastChecker() {
         {/* Suggestions & Palettes - 6 cols */}
         {results && (
           <div className="col-span-1 md:col-span-6 glass-card rounded-xl p-6 space-y-6">
-            <h3 className="eyebrow">
-              Suggestions
-            </h3>
+            <h3 className="eyebrow">Suggestions</h3>
             <ColorPaletteSuggestions
               baseColor={foregroundColor}
               onApplyPalette={handleApplyPalette}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 export default function Error({
   error,
@@ -9,6 +9,13 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+
+  // The boundary replaces the view, so move focus to its message.
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   useEffect(() => {
     console.error("Application error:", error.message);
   }, [error]);
@@ -32,7 +39,13 @@ export default function Error({
             />
           </svg>
         </div>
-        <h2 className="text-h2 mb-4">Something went wrong</h2>
+        <h1
+          ref={headingRef}
+          tabIndex={-1}
+          className="text-h2 mb-4 outline-none"
+        >
+          Something went wrong
+        </h1>
         <p className="text-muted-foreground mb-8">
           An unexpected error occurred. Please try again.
         </p>

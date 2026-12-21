@@ -62,6 +62,8 @@ export default function ColorSuggestions({
                 </span>
               </div>
               <button
+                type="button"
+                aria-label={`Apply ${suggestion.description}`}
                 onClick={() =>
                   onApplySuggestion?.(
                     suggestion.foreground,

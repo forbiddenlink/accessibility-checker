@@ -22,9 +22,9 @@ export default function ColorBlindnessSimulation({
 
   return (
     <div className="glass-morphism p-6 rounded-xl">
-      <h2 className="text-2xl font-semibold mb-6 text-foreground">
+      <h4 className="text-lg font-semibold mb-6 text-foreground">
         Color Blindness Simulation
-      </h2>
+      </h4>
 
       <div
         className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4"
@@ -60,7 +60,7 @@ export default function ColorBlindnessSimulation({
               ],
           }}
         >
-          <h3 className="text-2xl font-bold mb-2">Sample Text</h3>
+          <p className="text-2xl font-bold mb-2">Sample Text</p>
           <p className="text-base">
             This is how the text would appear to someone with{" "}
             {simulationType === "normal" ? "normal vision" : simulationType}.
