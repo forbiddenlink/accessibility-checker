@@ -116,7 +116,7 @@ export class WebsiteAnalyzer {
     // Inject axe-core as source text. `require.resolve` is rewritten to a
     // numeric module id by the Next bundler, so a `path:` injection throws on
     // every page in a built app. `axe.source` needs no file on disk, but it is
-    // only valid while axe-core stays external (see next.config.js).
+    // only valid while axe-core stays external (see next.config.mjs).
     await page.addScriptTag({ content: axe.source });
     if (!(await page.evaluate(() => "axe" in window))) {
       // Never run the scan on a page without axe: that is how a broken
@@ -170,7 +170,6 @@ export class WebsiteAnalyzer {
   }
 
   async analyzeWebsite(url: string): Promise<WebsiteAnalysisResult> {
-    await this.initialize();
     const pages: PageAnalysisResult[] = [];
     const urlsToVisit = [url];
     let totalViolations = 0;
@@ -180,6 +179,7 @@ export class WebsiteAnalyzer {
     const deadline = Date.now() + this.budgetMs;
 
     try {
+      await this.initialize();
       while (
         urlsToVisit.length > 0 &&
         pages.length < this.maxPages &&

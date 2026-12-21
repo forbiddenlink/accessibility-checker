@@ -23,6 +23,9 @@ vi.mock("@/utils/imageAnalyzer", () => {
   };
 });
 
+const captureException = vi.hoisted(() => vi.fn());
+vi.mock("@sentry/nextjs", () => ({ captureException }));
+
 // Mock security validateUrl
 vi.mock("@/utils/security", () => ({
   validateUrl: vi.fn(),
@@ -206,6 +209,19 @@ describe("/api/analyze-images", () => {
         waitUntil: "networkidle",
         timeout: 30000,
       });
+    });
+
+    it("returns 502 and skips Sentry when the target page fails to load", async () => {
+      vi.mocked(validateUrl).mockResolvedValue({ valid: true });
+      mockPage.goto.mockRejectedValue(new Error("net::ERR_NAME_NOT_RESOLVED"));
+
+      const response = await POST(
+        createMockRequest({ url: "https://example.com/page" }),
+      );
+
+      expect(response.status).toBe(502);
+      expect(captureException).not.toHaveBeenCalled();
+      expect(mockBrowser.close).toHaveBeenCalled();
     });
 
     it("closes browser after analysis", async () => {
@@ -641,7 +657,7 @@ describe("/api/analyze-images", () => {
       expect(data.error).toBe("Failed to analyze images");
     });
 
-    it("returns 500 when page navigation times out", async () => {
+    it("returns 502 when page navigation times out", async () => {
       vi.mocked(validateUrl).mockResolvedValue({ valid: true });
       mockPage.goto.mockRejectedValue(new Error("Navigation timeout"));
 
@@ -652,11 +668,11 @@ describe("/api/analyze-images", () => {
       const response = await POST(request);
       const data = await response.json();
 
-      expect(response.status).toBe(500);
-      expect(data.error).toBe("Failed to analyze images");
+      expect(response.status).toBe(502);
+      expect(data.error).toBe("Could not load the requested page");
     });
 
-    it("returns 500 when page navigation fails", async () => {
+    it("returns 502 when page navigation fails", async () => {
       vi.mocked(validateUrl).mockResolvedValue({ valid: true });
       mockPage.goto.mockRejectedValue(new Error("net::ERR_NAME_NOT_RESOLVED"));
 
@@ -667,8 +683,8 @@ describe("/api/analyze-images", () => {
       const response = await POST(request);
       const data = await response.json();
 
-      expect(response.status).toBe(500);
-      expect(data.error).toBe("Failed to analyze images");
+      expect(response.status).toBe(502);
+      expect(data.error).toBe("Could not load the requested page");
     });
 
     it("returns 500 when ImageAnalyzer throws an error", async () => {

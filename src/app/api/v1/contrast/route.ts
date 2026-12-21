@@ -4,7 +4,16 @@ import { getLuminance, getContrastRatio, hexToRgb } from "@/utils/colorUtils";
 
 export async function POST(request: Request) {
   try {
-    const { foreground, background } = await request.json();
+    let payload: { foreground?: string; background?: string };
+    try {
+      payload = await request.json();
+    } catch {
+      return NextResponse.json(
+        { error: "Request body must be valid JSON" },
+        { status: 400 },
+      );
+    }
+    const { foreground, background } = payload ?? {};
 
     // Validate input
     if (!foreground || !background) {
