@@ -107,6 +107,16 @@ describe("middleware without Redis", () => {
     expect((await run("/api/analyze-forms", "192.0.2.200")).status).toBe(429);
   });
 
+  it("keeps the global cap when callers rotate through many IPs", async () => {
+    for (let i = 0; i < 20; i++) await run("/api/analyze-forms", `10.1.0.${i}`);
+    // Just enough distinct IPs to fill the 5000-key map and evict its
+    // oldest entries, without refilling a recreated shared counter.
+    for (let i = 0; i < 4_985; i++) {
+      await run("/api/analyze-forms", `10.2.${i >> 8}.${i & 255}`);
+    }
+    expect((await run("/api/analyze-forms", "10.3.0.1")).status).toBe(429);
+  }, 30_000);
+
   it("does not throttle the cheap public API", async () => {
     for (let i = 0; i < 30; i++) {
       expect((await run("/api/contrast")).status).toBe(200);

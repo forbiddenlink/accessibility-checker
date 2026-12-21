@@ -64,23 +64,32 @@ const FALLBACK_MAX = 5;
 const FALLBACK_GLOBAL_MAX = 20;
 const FALLBACK_WINDOW_MS = 60_000;
 const FALLBACK_MAX_KEYS = 5_000;
-const fallbackBuckets = new Map<string, { count: number; reset: number }>();
+type Buckets = Map<string, { count: number; reset: number }>;
+const fallbackBuckets: Buckets = new Map();
+// Separate map: per-IP keys evict the oldest entry when full, and the shared
+// counter must never be evicted by a caller rotating through IPs.
+const fallbackGlobalBuckets: Buckets = new Map();
 
-function fallbackLimit(key: string, max = FALLBACK_MAX, now = Date.now()) {
-  if (fallbackBuckets.size >= FALLBACK_MAX_KEYS) {
-    for (const [k, v] of fallbackBuckets) {
-      if (v.reset <= now) fallbackBuckets.delete(k);
+function fallbackLimit(
+  key: string,
+  max = FALLBACK_MAX,
+  buckets: Buckets = fallbackBuckets,
+  now = Date.now(),
+) {
+  if (buckets.size >= FALLBACK_MAX_KEYS) {
+    for (const [k, v] of buckets) {
+      if (v.reset <= now) buckets.delete(k);
     }
     // Still full of live buckets: drop the oldest so memory stays bounded.
-    if (fallbackBuckets.size >= FALLBACK_MAX_KEYS) {
-      const oldest = fallbackBuckets.keys().next().value;
-      if (oldest !== undefined) fallbackBuckets.delete(oldest);
+    if (buckets.size >= FALLBACK_MAX_KEYS) {
+      const oldest = buckets.keys().next().value;
+      if (oldest !== undefined) buckets.delete(oldest);
     }
   }
-  let bucket = fallbackBuckets.get(key);
+  let bucket = buckets.get(key);
   if (!bucket || bucket.reset <= now) {
     bucket = { count: 0, reset: now + FALLBACK_WINDOW_MS };
-    fallbackBuckets.set(key, bucket);
+    buckets.set(key, bucket);
   }
   bucket.count += 1;
   return {
@@ -117,7 +126,11 @@ export async function middleware(request: NextRequest) {
     if (isAnalyzer && success && reason !== "timeout") {
       ({ success, limit, reset, reason } = analyzerGlobalLimit
         ? await analyzerGlobalLimit.limit(GLOBAL_ANALYZER_KEY)
-        : fallbackLimit(GLOBAL_ANALYZER_KEY, FALLBACK_GLOBAL_MAX));
+        : fallbackLimit(
+            GLOBAL_ANALYZER_KEY,
+            FALLBACK_GLOBAL_MAX,
+            fallbackGlobalBuckets,
+          ));
     }
     if (isAnalyzer && reason === "timeout") {
       // A stalled Redis resolves success:true. Each analyzer call launches a
