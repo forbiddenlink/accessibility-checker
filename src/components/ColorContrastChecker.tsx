@@ -243,6 +243,12 @@ export default function ColorContrastChecker() {
             )}
           </div>
 
+          <p className="mt-4 text-sm text-muted-foreground">
+            Shortcuts: <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>Enter</kbd> checks
+            the pair; <kbd>Ctrl</kbd>/<kbd>Cmd</kbd> + <kbd>S</kbd> saves it
+            once results show.
+          </p>
+
           {error.message && (
             <div
               id="contrast-error"
