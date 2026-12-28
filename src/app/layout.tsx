@@ -164,7 +164,7 @@ export default function RootLayout({
               </div>
               <ThemeToggle />
               <MobileNav />
-              <Link href="/#checker" className="btn-accent !px-3 !py-2 text-sm sm:!px-4">
+              <Link href="/#checker" className="btn-accent !px-3 !py-2 text-sm max-[399px]:!hidden sm:!px-4">
                 Check a pair
               </Link>
             </div>
